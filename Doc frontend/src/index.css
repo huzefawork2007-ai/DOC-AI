@@ -1,0 +1,197 @@
+@import "tailwindcss";
+
+:root {
+  --primary: #0B2A4A;
+  --primary-hover: #123B63;
+  --primary-dark: #071D33;
+
+  --bg: #F5F8FC;
+  --surface: #FFFFFF;
+  --surface-secondary: #EEF4FA;
+  --input-bg: #F8FAFC;
+  --border: #D9E3EE;
+
+  --text-primary: #102A43;
+  --text-secondary: #52667A;
+  --text-muted: #718096;
+
+  --danger: #DC2626;
+  --success: #16A34A;
+  --warning: #D97706;
+}
+
+@theme {
+  --color-background: #F5F8FC;
+  --color-on-background: #102A43;
+  --color-surface: #FFFFFF;
+  --color-surface-dim: #EEF4FA;
+  --color-surface-bright: #F8FAFC;
+  --color-surface-container-lowest: #FFFFFF;
+  --color-surface-container-low: #F8FAFC;
+  --color-surface-container: #EEF4FA;
+  --color-surface-container-high: #D9E3EE;
+  --color-surface-container-highest: #CBD5E1;
+  --color-surface-variant: #EEF4FA;
+  --color-on-surface: #102A43;
+  --color-on-surface-variant: #52667A;
+  --color-inverse-surface: #0B2A4A;
+  --color-inverse-on-surface: #FFFFFF;
+  --color-outline: #CBD5E1;
+  --color-outline-variant: #D9E3EE;
+  --color-surface-tint: #0B2A4A;
+  --color-primary: #0B2A4A;
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #EEF4FA;
+  --color-on-primary-container: #0B2A4A;
+  --color-inverse-primary: #90CDF4;
+  --color-secondary: #123B63;
+  --color-on-secondary: #FFFFFF;
+  --color-secondary-container: #EEF4FA;
+  --color-on-secondary-container: #102A43;
+  --color-tertiary: #52667A;
+  --color-on-tertiary: #FFFFFF;
+  --color-tertiary-container: #F8FAFC;
+  --color-on-tertiary-container: #102A43;
+  --color-error: #DC2626;
+  --color-on-error: #FFFFFF;
+  --color-error-container: #FEE2E2;
+  --color-on-error-container: #991B1B;
+  --color-brand: #0B2A4A;
+  --color-brand-light: #EEF4FA;
+  --color-accent: #123B63;
+  --color-accent-light: #EEF4FA;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--bg);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* CarePoint Dark Blue Theme Utility Classes */
+.token-badge {
+  background-color: #EEF4FA;
+  color: #0B2A4A;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid #D9E3EE;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 14px;
+}
+
+.status-tag {
+  padding: 4px 10px;
+  border-radius: 100px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+  display: inline-flex;
+  align-items: center;
+}
+
+.status-booked {
+  background-color: #E0F2FE;
+  color: #0369A1;
+}
+
+.status-checked-in {
+  background-color: #EEF4FA;
+  color: #0B2A4A;
+  border: 1px solid #D9E3EE;
+}
+
+.status-waiting {
+  background-color: #FEF3C7;
+  color: #92400E;
+}
+
+.status-called {
+  background-color: #0B2A4A;
+  color: #FFFFFF;
+}
+
+.status-consulting {
+  background-color: #E0E7FF;
+  color: #1E3A8A;
+}
+
+.status-completed {
+  background-color: #D1FAE5;
+  color: #065F46;
+}
+
+.status-noshow {
+  background-color: #FEE2E2;
+  color: #991B1B;
+}
+
+.status-arrived-late {
+  background-color: #FFEDD5;
+  color: #C2410C;
+}
+
+.status-cancelled {
+  background-color: #F1F5F9;
+  color: #64748B;
+}
+
+.role-pill {
+  background-color: #EEF4FA;
+  padding: 4px 12px;
+  border-radius: 100px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #0B2A4A;
+  border: 1px solid #D9E3EE;
+}
+
+.stat-card {
+  background: #FFFFFF;
+  padding: 20px;
+  border-radius: 12px;
+  border: 1px solid #D9E3EE;
+  box-shadow: 0 2px 8px rgba(11, 42, 74, 0.04);
+}
+
+.stat-label {
+  font-size: 13px;
+  color: #52667A;
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+
+.stat-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: #0B2A4A;
+}
+
+/* Material symbols fallback styling */
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+

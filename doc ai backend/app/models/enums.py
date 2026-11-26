@@ -1,0 +1,61 @@
+import enum
+
+
+class UserRole(str, enum.Enum):
+    PATIENT = "PATIENT"
+    DOCTOR = "DOCTOR"
+    STAFF = "STAFF"
+    ADMIN = "ADMIN"
+
+
+class AppointmentStatus(str, enum.Enum):
+    REQUESTED = "REQUESTED"
+    CONFIRMED = "CONFIRMED"
+    RESCHEDULED = "RESCHEDULED"
+    CANCELLED = "CANCELLED"
+    CHECKED_IN = "CHECKED_IN"
+    IN_QUEUE = "IN_QUEUE"
+    IN_CONSULTATION = "IN_CONSULTATION"
+    COMPLETED = "COMPLETED"
+    NO_SHOW = "NO_SHOW"
+
+
+class QueuePriority(str, enum.Enum):
+    NORMAL = "NORMAL"
+    EMERGENCY = "EMERGENCY"
+    VIP = "VIP"
+
+
+class QueueStatus(str, enum.Enum):
+    WAITING = "WAITING"
+    CALLED = "CALLED"
+    IN_CONSULTATION = "IN_CONSULTATION"
+    COMPLETED = "COMPLETED"
+    SKIPPED = "SKIPPED"
+    NO_SHOW = "NO_SHOW"
+    LATE = "LATE"
+    REINSERTED = "REINSERTED"
+    CANCELLED = "CANCELLED"
+
+
+class DocumentType(str, enum.Enum):
+    PRESCRIPTION = "PRESCRIPTION"
+    LAB_REPORT = "LAB_REPORT"
+    RADIOLOGY_SCAN = "RADIOLOGY_SCAN"
+    PATIENT_RECORD = "PATIENT_RECORD"
+    DISCHARGE_SUMMARY = "DISCHARGE_SUMMARY"
+    OTHER = "OTHER"
+
+
+class ConsentScope(str, enum.Enum):
+    PRESCRIPTIONS = "PRESCRIPTIONS"
+    LAB_REPORTS = "LAB_REPORTS"
+    FULL_TIMELINE = "FULL_TIMELINE"
+
+
+class ConsentStatus(str, enum.Enum):
+    PENDING = "PENDING"
+    GRANTED = "GRANTED"
+    DENIED = "DENIED"
+    REVOKED = "REVOKED"
+    EXPIRED = "EXPIRED"

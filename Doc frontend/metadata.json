@@ -1,0 +1,6 @@
+{
+  "name": "CarePoint Clinic Operations Platform",
+  "description": "Comprehensive clinic operations and patient-care management system featuring Patient, Doctor, Staff, and Admin portals.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
