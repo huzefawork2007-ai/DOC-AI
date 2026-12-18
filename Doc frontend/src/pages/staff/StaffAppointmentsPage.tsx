@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { DoctorService } from '../../services/doctorService';
 import { AppointmentService } from '../../services/appointmentService';
 import { PatientService } from '../../services/patientService';
@@ -8,8 +8,18 @@ import { DoctorResponse, AppointmentResponse, PatientResponse } from '../../type
 export const StaffAppointmentsPage: React.FC = () => {
   const [doctors, setDoctors] = useState<DoctorResponse[]>([]);
   const [patientsMap, setPatientsMap] = useState<Record<string, PatientResponse>>({});
+  const getLocalToday = () => {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  };
+
   const [selectedDoctorId, setSelectedDoctorId] = useState<string>('');
-  const [selectedDate, setSelectedDate] = useState<string>(() => new Date().toISOString().split('T')[0]);
+  const [selectedDate, setSelectedDate] = useState<string>(getLocalToday);
+  const selectedDoctorIdRef = useRef<string>('');
+  const selectedDateRef = useRef<string>(selectedDate);
   const [appointments, setAppointments] = useState<AppointmentResponse[]>([]);
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -50,7 +60,8 @@ export const StaffAppointmentsPage: React.FC = () => {
 
         if (docs.length > 0) {
           setSelectedDoctorId(docs[0].id);
-          await loadAppointments(docs[0].id, selectedDate);
+          selectedDoctorIdRef.current = docs[0].id;
+          await loadAppointments(docs[0].id, selectedDateRef.current);
           websocketService.connect(docs[0].clinic_id, docs[0].id);
         }
       } catch (err: any) {
@@ -59,9 +70,9 @@ export const StaffAppointmentsPage: React.FC = () => {
     };
     init();
 
-    const unsubscribe = websocketService.subscribe((event: QueueEventPayload) => {
-      if (selectedDoctor) {
-        loadAppointments(selectedDoctor.id, selectedDate);
+    const unsubscribe = websocketService.subscribe((_event: QueueEventPayload) => {
+      if (selectedDoctorIdRef.current) {
+        loadAppointments(selectedDoctorIdRef.current, selectedDateRef.current);
       }
     });
 
@@ -72,17 +83,19 @@ export const StaffAppointmentsPage: React.FC = () => {
 
   const handleDoctorChange = async (docId: string) => {
     setSelectedDoctorId(docId);
+    selectedDoctorIdRef.current = docId;
     const doc = doctors.find((d) => d.id === docId);
     if (doc) {
       websocketService.connect(doc.clinic_id, doc.id);
     }
-    await loadAppointments(docId, selectedDate);
+    await loadAppointments(docId, selectedDateRef.current);
   };
 
   const handleDateChange = async (dateStr: string) => {
     setSelectedDate(dateStr);
-    if (selectedDoctorId) {
-      await loadAppointments(selectedDoctorId, dateStr);
+    selectedDateRef.current = dateStr;
+    if (selectedDoctorIdRef.current) {
+      await loadAppointments(selectedDoctorIdRef.current, dateStr);
     }
   };
 

@@ -1,4 +1,4 @@
-from datetime import datetime, timezone, date
+from datetime import datetime, timezone, date, timedelta
 import uuid
 from typing import List, Optional
 from fastapi import APIRouter, Depends, Query, status
@@ -175,6 +175,7 @@ async def get_my_appointments(
     clinic_id: Optional[uuid.UUID] = None,
     status_filter: Optional[str] = Query(None, alias="status"),
     date_filter: Optional[str] = Query(None, alias="date"),
+    tz_offset: int = Query(0, description="Client timezone offset in minutes (JS Date.getTimezoneOffset)"),
     payload: dict = Depends(get_token_payload),
     db: AsyncSession = Depends(get_db),
 ):
@@ -201,6 +202,23 @@ async def get_my_appointments(
         if clinic_id:
             stmt = stmt.where(Appointment.clinic_id == clinic_id)
 
+    if date_filter and date_filter.strip():
+        try:
+            parsed_date = date.fromisoformat(date_filter.strip())
+            start_utc = datetime(
+                parsed_date.year, parsed_date.month, parsed_date.day, tzinfo=timezone.utc
+            ) + timedelta(minutes=tz_offset)
+            end_utc = start_utc + timedelta(days=1)
+            stmt = stmt.where(
+                Appointment.scheduled_start >= start_utc,
+                Appointment.scheduled_start < end_utc,
+            )
+        except ValueError:
+            raise ValidationException(
+                "Invalid date format. Expected YYYY-MM-DD.",
+                code="INVALID_DATE_FILTER",
+            )
+
     if status_filter and status_filter != "ALL":
         try:
             enum_status = AppointmentStatus(status_filter)
@@ -208,7 +226,7 @@ async def get_my_appointments(
         except ValueError:
             pass
 
-    stmt = stmt.order_by(Appointment.scheduled_start.desc()).limit(200)
+    stmt = stmt.order_by(Appointment.scheduled_start.asc() if date_filter else Appointment.scheduled_start.desc()).limit(200)
     result = await db.execute(stmt)
     return list(result.scalars().all())
 

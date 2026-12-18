@@ -23,15 +23,25 @@ export const AppointmentService = {
     return apiClient.post('/appointments/book', payload);
   },
 
-  async getMyAppointments(): Promise<AppointmentResponse[]> {
-    return apiClient.get('/appointments/my');
+  async getMyAppointments(date?: string): Promise<AppointmentResponse[]> {
+    let url = '/appointments/my';
+    if (date && date.trim()) {
+      const params = new URLSearchParams();
+      params.append('date', date.trim());
+      params.append('tz_offset', String(new Date().getTimezoneOffset()));
+      url += `?${params.toString()}`;
+    }
+    return apiClient.get(url);
   },
 
   async listAppointments(doctorId?: string, date?: string): Promise<AppointmentResponse[]> {
     let url = '/appointments/my';
     const params = new URLSearchParams();
     if (doctorId) params.append('doctor_id', doctorId);
-    if (date) params.append('date', date);
+    if (date && date.trim()) {
+      params.append('date', date.trim());
+      params.append('tz_offset', String(new Date().getTimezoneOffset()));
+    }
     const qs = params.toString();
     if (qs) url += `?${qs}`;
     return apiClient.get(url);

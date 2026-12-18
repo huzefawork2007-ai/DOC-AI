@@ -17,13 +17,14 @@ export const AppointmentsPage: React.FC = () => {
   const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
 
   const [activeTab, setActiveTab] = useState<'upcoming' | 'past'>('upcoming');
+  const [selectedDate, setSelectedDate] = useState<string>('');
 
-  const fetchAllData = async () => {
+  const fetchAllData = async (dateFilter?: string) => {
     setIsLoading(true);
     setErrorMessage(null);
     try {
       const [apts, docs, me] = await Promise.all([
-        AppointmentService.getMyAppointments(),
+        AppointmentService.getMyAppointments(dateFilter),
         DoctorService.listDoctors(),
         PatientService.getMyProfile(),
       ]);
@@ -44,8 +45,8 @@ export const AppointmentsPage: React.FC = () => {
   };
 
   useEffect(() => {
-    fetchAllData();
-  }, []);
+    fetchAllData(selectedDate || undefined);
+  }, [selectedDate]);
 
   const isUpcoming = (status: string) => {
     return ['REQUESTED', 'CONFIRMED', 'BOOKED', 'CHECKED_IN', 'IN_QUEUE', 'WAITING', 'CALLED', 'IN_CONSULTATION'].includes(status);
@@ -66,7 +67,7 @@ export const AppointmentsPage: React.FC = () => {
         appointment_id: apt.id,
         priority: 'NORMAL',
       });
-      await fetchAllData();
+      await fetchAllData(selectedDate || undefined);
       navigate('/patient/queue');
     } catch (err: any) {
       alert(err.message || 'Failed to check in for appointment.');
@@ -87,7 +88,7 @@ export const AppointmentsPage: React.FC = () => {
       await AppointmentService.cancelAppointment(aptId, {
         cancellation_reason: reason.trim(),
       });
-      await fetchAllData();
+      await fetchAllData(selectedDate || undefined);
     } catch (err: any) {
       alert(err.message || 'Failed to cancel appointment.');
     } finally {
@@ -136,28 +137,48 @@ export const AppointmentsPage: React.FC = () => {
         </div>
       )}
 
-      {/* Tabs */}
-      <div className="flex border-b border-[#D9E3EE]">
-        <button
-          onClick={() => setActiveTab('upcoming')}
-          className={`px-4 py-2.5 font-bold text-xs border-b-2 transition-colors cursor-pointer ${
-            activeTab === 'upcoming'
-              ? 'border-[#0B2A4A] text-[#0B2A4A]'
-              : 'border-transparent text-[#52667A] hover:text-[#102A43]'
-          }`}
-        >
-          Upcoming Visits ({upcoming.length})
-        </button>
-        <button
-          onClick={() => setActiveTab('past')}
-          className={`px-4 py-2.5 font-bold text-xs border-b-2 transition-colors cursor-pointer ${
-            activeTab === 'past'
-              ? 'border-[#0B2A4A] text-[#0B2A4A]'
-              : 'border-transparent text-[#52667A] hover:text-[#102A43]'
-          }`}
-        >
-          Past Visits & History ({past.length})
-        </button>
+      {/* Tabs & Date Filter */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#D9E3EE] pb-2">
+        <div className="flex">
+          <button
+            onClick={() => setActiveTab('upcoming')}
+            className={`px-4 py-2.5 font-bold text-xs border-b-2 transition-colors cursor-pointer ${
+              activeTab === 'upcoming'
+                ? 'border-[#0B2A4A] text-[#0B2A4A]'
+                : 'border-transparent text-[#52667A] hover:text-[#102A43]'
+            }`}
+          >
+            Upcoming Visits ({upcoming.length})
+          </button>
+          <button
+            onClick={() => setActiveTab('past')}
+            className={`px-4 py-2.5 font-bold text-xs border-b-2 transition-colors cursor-pointer ${
+              activeTab === 'past'
+                ? 'border-[#0B2A4A] text-[#0B2A4A]'
+                : 'border-transparent text-[#52667A] hover:text-[#102A43]'
+            }`}
+          >
+            Past Visits & History ({past.length})
+          </button>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <label className="text-[11px] font-bold text-[#52667A]">Filter by Date:</label>
+          <input
+            type="date"
+            value={selectedDate}
+            onChange={(e) => setSelectedDate(e.target.value)}
+            className="h-9 px-3 bg-white border border-[#D9E3EE] rounded-lg text-xs font-semibold text-[#102A43] focus:outline-none focus:border-[#0B2A4A]"
+          />
+          {selectedDate && (
+            <button
+              onClick={() => setSelectedDate('')}
+              className="px-2.5 py-1.5 text-[11px] font-bold text-[#0B2A4A] bg-[#EEF4FA] hover:bg-[#D9E3EE] rounded-lg cursor-pointer transition-colors"
+            >
+              All Dates
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Loading Screen */}
