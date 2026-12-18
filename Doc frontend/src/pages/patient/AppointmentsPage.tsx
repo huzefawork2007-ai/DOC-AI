@@ -4,7 +4,7 @@ import { AppointmentService } from '../../services/appointmentService';
 import { DoctorService } from '../../services/doctorService';
 import { PatientService } from '../../services/patientService';
 import { QueueService } from '../../services/queueService';
-import { AppointmentResponse, DoctorResponse, PatientResponse } from '../../types';
+import { AppointmentResponse, DoctorResponse, PatientResponse, PatientActiveTokenResponse } from '../../types';
 import { ApiError } from '../../services/apiClient';
 
 export const AppointmentsPage: React.FC = () => {
@@ -12,6 +12,7 @@ export const AppointmentsPage: React.FC = () => {
   const [appointments, setAppointments] = useState<AppointmentResponse[]>([]);
   const [doctorsMap, setDoctorsMap] = useState<Record<string, DoctorResponse>>({});
   const [patientMe, setPatientMe] = useState<PatientResponse | null>(null);
+  const [activeToken, setActiveToken] = useState<PatientActiveTokenResponse | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
@@ -23,10 +24,11 @@ export const AppointmentsPage: React.FC = () => {
     setIsLoading(true);
     setErrorMessage(null);
     try {
-      const [apts, docs, me] = await Promise.all([
+      const [apts, docs, me, token] = await Promise.all([
         AppointmentService.getMyAppointments(dateFilter),
         DoctorService.listDoctors(),
         PatientService.getMyProfile(),
+        QueueService.getMyActiveToken().catch(() => null),
       ]);
 
       const docMap: Record<string, DoctorResponse> = {};
@@ -37,6 +39,7 @@ export const AppointmentsPage: React.FC = () => {
       setAppointments(apts);
       setDoctorsMap(docMap);
       setPatientMe(me);
+      setActiveToken(token);
     } catch (err: any) {
       setErrorMessage(err.message || 'Failed to load appointments from server.');
     } finally {
@@ -54,27 +57,6 @@ export const AppointmentsPage: React.FC = () => {
 
   const upcoming = appointments.filter((a) => isUpcoming(a.status));
   const past = appointments.filter((a) => !isUpcoming(a.status));
-
-  const handleCheckIn = async (apt: AppointmentResponse) => {
-    if (!patientMe) return;
-    setActionLoadingId(apt.id);
-    try {
-      await QueueService.generateToken({
-        clinic_id: apt.clinic_id,
-        department_id: apt.department_id,
-        doctor_id: apt.doctor_id,
-        patient_id: patientMe.id,
-        appointment_id: apt.id,
-        priority: 'NORMAL',
-      });
-      await fetchAllData(selectedDate || undefined);
-      navigate('/patient/queue');
-    } catch (err: any) {
-      alert(err.message || 'Failed to check in for appointment.');
-    } finally {
-      setActionLoadingId(null);
-    }
-  };
 
   const handleCancelApt = async (aptId: string) => {
     const reason = prompt('Please enter a cancellation reason (min. 3 characters):', 'Patient schedule conflict');
@@ -117,7 +99,7 @@ export const AppointmentsPage: React.FC = () => {
         <div>
           <h1 className="text-2xl font-extrabold text-[#102A43]">My Appointments</h1>
           <p className="text-xs text-[#52667A] mt-1">
-            Manage your booked consultations, check in for today's visit, or view past appointment logs.
+            View your booked consultations, assigned queue token number, and past visits. Arrival check-in is completed by clinic reception staff.
           </p>
         </div>
         <Link
@@ -213,6 +195,12 @@ export const AppointmentsPage: React.FC = () => {
               const docName = doc ? doc.full_name : 'Clinic Physician';
               const docSpecialty = doc ? doc.specialization : 'General Medicine';
               const { date, time } = formatDateTime(apt.scheduled_start);
+              const matchedTokenNumber =
+                activeToken &&
+                (activeToken.appointment_id === apt.id || activeToken.doctor_id === apt.doctor_id) &&
+                isUpcoming(apt.status)
+                  ? activeToken.token_number
+                  : null;
 
               return (
                 <div
@@ -224,7 +212,7 @@ export const AppointmentsPage: React.FC = () => {
                       <span className="material-symbols-outlined text-2xl">stethoscope</span>
                     </div>
                     <div className="space-y-1">
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <h3 className="font-extrabold text-sm text-[#102A43]">{docName}</h3>
                         <span
                           className={
@@ -241,6 +229,11 @@ export const AppointmentsPage: React.FC = () => {
                         >
                           {apt.status}
                         </span>
+                        {matchedTokenNumber !== null && (
+                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#0B2A4A] text-white">
+                            Token #{matchedTokenNumber}
+                          </span>
+                        )}
                       </div>
                       <p className="text-xs font-bold text-[#0B2A4A]">{docSpecialty}</p>
                       <div className="flex flex-wrap gap-3 text-xs text-[#52667A] pt-1">
@@ -258,6 +251,12 @@ export const AppointmentsPage: React.FC = () => {
                           </span>
                         )}
                       </div>
+                      {(apt.status === 'CONFIRMED' || apt.status === 'BOOKED') && (
+                        <p className="text-[11px] font-semibold text-amber-700 pt-0.5 flex items-center gap-1">
+                          <span className="material-symbols-outlined text-xs">info</span>
+                          Show your token at the clinic reception desk for staff check-in.
+                        </p>
+                      )}
                     </div>
                   </div>
 
@@ -265,12 +264,11 @@ export const AppointmentsPage: React.FC = () => {
                     {(apt.status === 'CONFIRMED' || apt.status === 'BOOKED') && (
                       <>
                         <button
-                          onClick={() => handleCheckIn(apt)}
-                          disabled={actionLoadingId === apt.id}
-                          className="flex-1 md:flex-initial px-4 py-2 bg-[#0B2A4A] text-white font-bold text-xs rounded-lg hover:bg-[#123B63] transition-colors shadow-xs flex items-center justify-center gap-1 cursor-pointer disabled:opacity-60"
+                          onClick={() => navigate('/patient/queue')}
+                          className="flex-1 md:flex-initial px-4 py-2 bg-[#123B63] text-white font-bold text-xs rounded-lg hover:bg-[#071D33] transition-colors shadow-xs flex items-center justify-center gap-1 cursor-pointer"
                         >
-                          <span className="material-symbols-outlined text-sm">how_to_reg</span>
-                          {actionLoadingId === apt.id ? 'Checking In...' : 'Check In Now'}
+                          <span className="material-symbols-outlined text-sm">confirmation_number</span>
+                          {matchedTokenNumber !== null ? `Token #${matchedTokenNumber} · Queue` : 'View Token'}
                         </button>
                         <button
                           onClick={() => handleCancelApt(apt.id)}

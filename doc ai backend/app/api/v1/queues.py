@@ -32,19 +32,11 @@ router = APIRouter(prefix="/queues", tags=["Live Queue Engine"])
 @router.post("/tokens", response_model=QueueEntryResponse, status_code=status.HTTP_201_CREATED)
 async def generate_queue_token(
     data: TokenGenerateRequest,
-    payload: dict = Depends(require_roles(["STAFF", "DOCTOR", "ADMIN", "PATIENT"])),
+    payload: dict = Depends(require_roles(["STAFF", "DOCTOR", "ADMIN"])),
     db: AsyncSession = Depends(get_db),
 ):
-    """Check in patient and generate sequential daily token using atomic concurrency counter."""
+    """Staff/Admin check-in: generate sequential daily token using atomic concurrency counter."""
     user_id = uuid.UUID(payload["sub"])
-    role = payload.get("role")
-
-    if role == "PATIENT":
-        from app.core.exceptions import PermissionDeniedException
-        caller_patient = await PatientService.get_patient_by_user_id(db, user_id)
-        if data.patient_id and data.patient_id != caller_patient.id:
-            raise PermissionDeniedException("Patients cannot generate queue tokens for other patients.")
-        data.patient_id = caller_patient.id
 
     entry = await QueueService.generate_token(db, data, actor_id=user_id)
 
